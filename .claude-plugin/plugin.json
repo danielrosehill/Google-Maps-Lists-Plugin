@@ -1,0 +1,17 @@
+{
+  "name": "google-maps-lists",
+  "version": "1.0.0",
+  "description": "Manage your Google Maps saved lists: see them all, back them up, add places in bulk, merge, rename and clean up. Works through your own signed-in Chrome, because Google has no public API for saved lists.",
+  "author": {"name": "Daniel Rosehill", "url": "https://github.com/danielrosehill"},
+  "repository": "https://github.com/danielrosehill/Google-Maps-Lists-Plugin",
+  "license": "MIT",
+  "keywords": ["google-maps", "saved-places", "lists", "places", "browser-automation"],
+  "userConfig": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Data folder",
+      "description": "Where backups of your lists go. Leave empty to follow your default pattern (~/.config/plugin-data.env), else ~/.claude-user-data/google-maps-lists/",
+      "required": false
+    }
+  }
+}
