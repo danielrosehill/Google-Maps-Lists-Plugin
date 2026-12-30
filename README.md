@@ -45,8 +45,8 @@ Tested on 2026-12-30 with desktop Chrome in English, on an account with about 16
 
 - Google can change the page at any time and break this. The page logic is all in [`scripts/gml.js`](scripts/gml.js); how it behaves is in [`references/driving-maps.md`](references/driving-maps.md).
 - Maps is opened in English (`hl=en`); your account language is not changed.
-- Not tested: lists owned by someone else, sharing options, and lists longer than 15 places.
-- A list made up mostly of dropped pins failed to open once.
+- Not tested: lists owned by someone else, sharing options, and lists longer than about 50 places.
+- Opening a list failed once in testing and worked on a later try.
 
 Google's [Resolution API](https://developers.google.com/maps/ai/maps-experience-agent-tools/resolution-api) can produce a link that opens up to 20 places as a list. It needs a Google Cloud project, and its documentation does not say it can change an existing list, so it is not used here.
 

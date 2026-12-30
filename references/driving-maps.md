@@ -39,7 +39,7 @@ A call that matches no list or place, or more than one, throws and does nothing.
 - `readFull()` takes time on long lists. Keep one browser call under about 40 seconds: a few lists at a time, results kept on `window`.
 - Browser tools often cut returned strings near 1,000 characters and may block output holding URLs. Return short summaries, and use `gml.show()` for the full data.
 - Places with no `fid` are dropped pins: only coordinates identify them.
-- Some lists may not open (seen once, on a list made up mostly of dropped pins). Report it; do not work around it by guessing.
+- `open()` can fail once with "list did not open" and work on the next try. Go `back()` and retry once before reporting it.
 
 ## Deleting a list (visible clicks only)
 
