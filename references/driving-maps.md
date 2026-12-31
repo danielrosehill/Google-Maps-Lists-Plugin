@@ -31,6 +31,7 @@ A call that matches no list or place, or more than one, throws and does nothing.
 
 ## Facts worth knowing
 
+- **`addChoice` can report `count unchanged` when the place was added** (seen twice, 2026-12-31). Run `read()` before trying again, or you risk acting on a wrong count.
 - **Names repeat.** Two lists can share a name. Tell them apart by count, or by the `id` in `read()`.
 - **Counts move** after each change, so a `count` from before the change no longer matches.
 - **Notes stay behind.** A copied place arrives with no note.
