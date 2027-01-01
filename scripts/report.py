@@ -20,6 +20,10 @@ def report(d):
         "lists_in_index": len(idx), "lists_backed_up": len(lists),
         "not_backed_up": [f"{x['name']}: {x['error']}" for x in d.get("lists", []) if x.get("error")],
         "incomplete": [f"{l['name']}: {len(l['items'])} of {l['count']}" for l in lists if len(l["items"]) != l["count"]],
+        # two places in one list can't share an id: the location of one of them is wrong
+        "wrong_location": [f"{l['name']}: {' = '.join(i['name'] for i in l['items'] if i.get('fid') == k)}" for l in lists
+                           for k, c in collections.Counter(i.get("fid") for i in l["items"]).items() if k and c > 1],
+        "unconfirmed_location": [f"{l['name']}: {i['name']}" for l in lists for i in l["items"] if i.get("unconfirmed")],
         "same_name": {n: c for n, c in names.items() if c > 1},
         "empty": [x["name"] for x in idx if x["count"] == 0],
         "one_place": [x["name"] for x in idx if x["count"] == 1],

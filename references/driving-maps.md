@@ -18,7 +18,7 @@ Google has no public API for saved lists. `scripts/gml.js` works the visible pag
 | `await gml.index()` | All lists: name, visibility, count |
 | `await gml.open(name, count)` | Opens a list and reads it. Give `count` when names repeat |
 | `await gml.back()` | Back to the index |
-| `await gml.read()` / `gml.readFull()` | Places and notes. `readFull` adds permanent place id and coordinates, about 1-2 s a place |
+| `await gml.read()` / `gml.readFull()` | Places and notes. `readFull` adds permanent place id and coordinates, about 2 s a place. A place it could not confirm has `unconfirmed: true` |
 | `await gml.create(name)` | New private list (from the index), left open |
 | `await gml.rename(name)`, `gml.describe(text)` | List name (40 characters at most), description |
 | `await gml.suggest(query)`, `gml.addChoice(n)` | Search for a place, then add suggestion `n` |
