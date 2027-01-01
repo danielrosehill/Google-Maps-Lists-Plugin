@@ -41,6 +41,9 @@ window.gml = (() => {
   const pane = () => [...document.querySelectorAll('[role=main]')].find(m => m !== panel() && vis(m) && lab(m));
   const paneIs = name => { const p = pane(); return p && flat(lab(p)) === name ? p : null; };
   const showPlace = async x => { for (let i = 0; i < 3 && !paneIs(x.name); i++) { x.main.click(); await until(() => paneIs(x.name), 4000); } if (!paneIs(x.name)) throw new Error('could not open ' + x.name); await w(600); return pane(); };
+  // The place in the address bar, and a wait for it to move on from prev and hold still for a second.
+  const place = () => { const u = location.href, c = u.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/); if (!c) return null; const fid = (u.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/) || [])[1] || null; return { fid, lat: +c[1], lng: +c[2], key: fid || c[1] + ',' + c[2] }; };
+  const settled = async (name, prev, ms = 7000) => { let last = null, same = 0, seen = null; for (let t = 0; t < ms; t += 250) { await w(250); const p = place(); if (!p || p.key === prev) { last = null; same = 0; continue; } same = p.key === last ? same + 1 : 0; last = p.key; if (same >= 3) { if (paneIs(name)) return { ...p, sure: true }; seen = { ...p, sure: false }; } } return seen; };
   const menu = () => [...document.querySelectorAll('[role=menuitemradio]')].filter(vis);
 
   const api = {
@@ -53,8 +56,17 @@ window.gml = (() => {
     async read() { await loadAll(); const t = flat(panel().innerText), m = t.match(/(Private|Shared|Public|Following) · ([\d,]+) place/); const d = q('textarea').find(x => /description/i.test(lab(x)));
       return { name: listName(), id: listId(), visibility: m && m[1], count: m && +m[2].replace(/,/g, ''), description: d ? d.value : '', items: rows().map(({ name, detail, note }) => ({ name, detail, note })) }; },
     // Same as read(), plus the permanent place id and coordinates (opens each place in turn, about 2 s each).
-    async readFull() { const out = await api.read(); const rs = rows(); for (let i = 0; i < rs.length; i++) { const before = location.href; const already = i === 0 && paneIs(rs[i].name); if (!already) { rs[i].main.click(); await until(() => location.href !== before && /!3d-?[\d.]+!4d-?[\d.]+/.test(location.href), 6000); }
-        const u = already || location.href !== before ? location.href : ''; out.items[i].fid = (u.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/) || [])[1] || null; const c = u.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/); out.items[i].lat = c ? +c[1] : null; out.items[i].lng = c ? +c[2] : null; await w(300); } return out; },
+    // Maps updates the address after the click, and for a moment it still holds the previous place. So wait until
+    // the place's own pane is open and the address shows a different place that has stopped changing.
+    // An item that could not be confirmed gets unconfirmed: true.
+    async readFull() { const out = await api.read(); const rs = rows(); let prev = null;
+      for (let i = 0; i < rs.length; i++) {
+        const it = out.items[i]; if (i === 0 && !paneIs(it.name)) prev = (place() || {}).key || null;
+        let got = null;
+        for (let t = 0; t < 2 && !(got && got.sure); t++) { if (!paneIs(it.name) || t) rs[i].main.click(); got = await settled(it.name, prev) || got; }
+        it.fid = got ? got.fid : null; it.lat = got ? got.lat : null; it.lng = got ? got.lng : null;
+        if (!got || !got.sure) it.unconfirmed = true; if (got) prev = got.key;
+      } return out; },
     async create(name) { if (name.length > 40) throw new Error('list names are limited to 40 characters'); const b = q('button').find(x => /New list$/.test(flat(x.innerText))); if (!b) throw new Error('go to the list index first'); b.click(); if (!await until(() => /Untitled list/.test(document.title))) throw new Error('no new list'); await w(800); await api.rename(name); return api.read(); },
     async rename(name) { if (name.length > 40) throw new Error('list names are limited to 40 characters'); if (pane()) throw new Error('a place is open: go back() and open() the list again before renaming'); const find = () => q('input').find(i => i.maxLength === 40); let i = find(); if (!i) { const b = titleBtn(); if (!b) throw new Error('title not editable'); b.click(); i = await until(find); } set(i, name); i.blur(); await w(1500); return listName() === name; },
     async describe(text) { const d = q('textarea').find(x => /description/i.test(lab(x))); set(d, text); d.blur(); await w(1200); return d.value === text; },
